@@ -5,6 +5,7 @@
 
 #include <star_common/HandleTypeRegistry.hpp>
 #include <starlight/core/Exceptions.hpp>
+#include <starlight/core/device/managers/GraphicsContainer.hpp>
 #include <starlight/core/device/managers/Semaphore.hpp>
 #include <starlight/core/device/system/event/ManagerRequest.hpp>
 #include <starlight/core/helper/command_buffer/CommandBufferHelpers.hpp>
