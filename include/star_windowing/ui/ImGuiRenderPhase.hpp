@@ -94,7 +94,7 @@ class ImGuiRenderPhase : public star::core::renderer::RenderPhase
 
   protected:
     vk::Semaphore submitBuffer(star::StarCommandBuffer &buffer, const star::common::FrameTracker &frameTracker,
-                               std::vector<vk::Semaphore> *previousCommandBufferSemaphores,
+                               vk::Semaphore previousCommandBufferSemaphore,
                                std::span<const star::StarCommandBuffer::Data> dataWaits);
 
     void waitForSubmitFence(const int &frameInFlightIndex);

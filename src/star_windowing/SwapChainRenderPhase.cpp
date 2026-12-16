@@ -103,9 +103,9 @@ std::optional<star::core::device::manager::ManagerCommandBuffer::BufferSubmissio
 {
     star::core::device::manager::ManagerCommandBuffer::BufferSubmissionOverride overrideFn =
         [this](star::StarCommandBuffer &buffer, const star::common::FrameTracker &ft,
-               std::vector<vk::Semaphore> *previousCommandBufferSemaphores,
+               vk::Semaphore previousCommandBufferSemaphore,
                std::span<const star::StarCommandBuffer::Data> dataWaits,
-               star::StarQueue &) { return submitBuffer(buffer, ft, previousCommandBufferSemaphores, dataWaits); };
+               star::StarQueue &) { return submitBuffer(buffer, ft, previousCommandBufferSemaphore, dataWaits); };
     return overrideFn;
 }
 
@@ -127,7 +127,7 @@ vk::RenderingAttachmentInfo SwapChainRenderPhase::prepareDynamicRenderingInfoCol
 
 vk::Semaphore SwapChainRenderPhase::submitBuffer(star::StarCommandBuffer &buffer,
                                                  const star::common::FrameTracker &frameTracker,
-                                                 std::vector<vk::Semaphore> *previousCommandBufferSemaphores,
+                                                 vk::Semaphore previousCommandBufferSemaphore,
                                                  std::span<const star::StarCommandBuffer::Data> dataWaits)
 {
     assert(m_presentationQueueToUse != nullptr);

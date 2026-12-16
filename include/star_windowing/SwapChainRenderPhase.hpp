@@ -66,7 +66,7 @@ class SwapChainRenderPhase : public star::core::renderer::DefaultRenderPhase
     std::vector<star::Handle> m_timelineSemaphores;
 
     vk::Semaphore submitBuffer(star::StarCommandBuffer &buffer, const star::common::FrameTracker &frameTracker,
-                               std::vector<vk::Semaphore> *previousCommandBufferSemaphores,
+                               vk::Semaphore previousCommandBufferSemaphore,
                                std::span<const star::StarCommandBuffer::Data> dataWaits);
 
     /// If the swapchain is no longer compatible, it must be recreated.

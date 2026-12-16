@@ -181,9 +181,9 @@ std::unique_ptr<ImGuiRenderPhase> ImGuiRenderPhase::Builder::buildUnique()
             .beforeBufferSubmissionCallback = std::bind(&ImGuiRenderPhase::waitForSubmitFence, &target, ph::_1),
             .overrideBufferSubmissionCallback =
                 [targetPtr = &target](star::StarCommandBuffer &buffer, const star::common::FrameTracker &ft,
-                                      std::vector<vk::Semaphore> *previousCommandBufferSemaphores,
+                                      vk::Semaphore previousCommandBufferSemaphore,
                                       std::span<const star::StarCommandBuffer::Data> dataWaits, star::StarQueue &) {
-                    return targetPtr->submitBuffer(buffer, ft, previousCommandBufferSemaphores, dataWaits);
+                    return targetPtr->submitBuffer(buffer, ft, previousCommandBufferSemaphore, dataWaits);
                 }},
         m_context.frameTracker().getCurrent().getGlobalFrameCounter());
 
@@ -304,7 +304,7 @@ void ImGuiRenderPhase::waitForSubmitFence(const int &frameInFlightIndex)
 }
 
 vk::Semaphore ImGuiRenderPhase::submitBuffer(StarCommandBuffer &buffer, const star::common::FrameTracker &frameTracker,
-                                             std::vector<vk::Semaphore> *previousCommandBufferSemaphores,
+                                             vk::Semaphore previousCommandBufferSemaphore,
                                              std::span<const star::StarCommandBuffer::Data> dataWaits)
 {
     assert(m_presentQueue != nullptr && "Presentation queue must be assigned by the builder");
@@ -319,11 +319,10 @@ vk::Semaphore ImGuiRenderPhase::submitBuffer(StarCommandBuffer &buffer, const st
 
     // Wait on the finalization phase's per-image render-done semaphore before
     // the overlay writes to the same swapchain image.
-    if (previousCommandBufferSemaphores != nullptr && !previousCommandBufferSemaphores->empty() &&
-        previousCommandBufferSemaphores->front() != VK_NULL_HANDLE)
+    if (previousCommandBufferSemaphore != VK_NULL_HANDLE)
     {
         m_waitInfos.push_back(vk::SemaphoreSubmitInfo()
-                                  .setSemaphore(previousCommandBufferSemaphores->front())
+                                  .setSemaphore(previousCommandBufferSemaphore)
                                   .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
                                   .setValue(0));
     }
