@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 4.0)
 project(starlight_windowing
     DESCRIPTION "Library containing windowing support for starlight"
     LANGUAGES CXX
-    VERSION 1.0.7
+    VERSION 1.0.8
 )
 
 # UndefinedBehaviorSanitizer (mirrors the superproject's STAR_ENABLE_UBSAN).

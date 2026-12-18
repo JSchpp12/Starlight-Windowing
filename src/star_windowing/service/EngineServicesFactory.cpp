@@ -7,11 +7,9 @@ namespace star::windowing
 {
 void EngineServicesFactory::addDefaultServices(service::EngineServices &engineServices, WindowingContext &winContext)
 {
-    // The SwapChainControllerService is the frame tracker provider for all
-    // presenting (windowed) configurations. It must be initialized FIRST among
-    // user services since base engine services (e.g. CommandOrderService)
-    // resolve the frame tracker during their own initialization. Inserting it
-    // at the front guarantees it is always set up when it is needed.
+    // The SwapChainControllerService advances the DeviceContext-owned frame tracker for all
+    // presenting (windowed) configurations (including acquiring the next swapchain image). Inserting it
+    // at the front guarantees it is initialized before services that depend on presenting state.
     engineServices.addFirst(createSwapChainControllerService(winContext));
 
     // The gui controller owns the ImGui overlay lifecycle and the single input

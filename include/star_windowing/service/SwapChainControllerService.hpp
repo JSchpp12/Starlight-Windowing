@@ -1,6 +1,5 @@
 #pragma once
 #include <starlight/core/WorkerPool.hpp>
-#include <starlight/policy/command/ListenForGetFrameTracker.hpp>
 #include <starlight/policy/event/ListenForFrameComplete.hpp>
 #include <starlight/policy/event/ListenForPrepForNextFrame.hpp>
 #include <starlight/service/InitParameters.hpp>
@@ -15,13 +14,13 @@ class SwapChainControllerService : private ListenForRequestForSwapChainPolicy<Sw
 {
   public:
     SwapChainControllerService()
-        : ListenForRequestForSwapChainPolicy<SwapChainControllerService>{*this}, m_frameTracker{}, m_listenerHandle{},
-          m_listenGetFrameTracker{*this}, m_listenFrameComplete{*this}, m_listenPrepNextFrame{*this} {};
+        : ListenForRequestForSwapChainPolicy<SwapChainControllerService>{*this}, m_frameTracker{nullptr},
+          m_listenerHandle{}, m_listenFrameComplete{*this}, m_listenPrepNextFrame{*this} {};
 
     explicit SwapChainControllerService(WindowingContext &winContext)
-        : ListenForRequestForSwapChainPolicy<SwapChainControllerService>{*this}, m_frameTracker{}, m_swapChain{},
-          m_listenerHandle{}, m_listenGetFrameTracker{*this}, m_listenFrameComplete{*this},
-          m_listenPrepNextFrame{*this}, m_winContext{&winContext}, m_eventBus{nullptr} {};
+        : ListenForRequestForSwapChainPolicy<SwapChainControllerService>{*this}, m_frameTracker{nullptr},
+          m_swapChain{}, m_listenerHandle{}, m_listenFrameComplete{*this}, m_listenPrepNextFrame{*this},
+          m_winContext{&winContext}, m_eventBus{nullptr} {};
 
     SwapChainControllerService(const SwapChainControllerService &) = delete;
     SwapChainControllerService &operator=(const SwapChainControllerService &) = delete;
@@ -37,8 +36,6 @@ class SwapChainControllerService : private ListenForRequestForSwapChainPolicy<Sw
         (void)tm;
     }
 
-    void onGetFrameTracker(star::frames::GetFrameTracker &cmd);
-
     void onFrameComplete(const star::event::FrameComplete &event, bool &keepAlive);
 
     void setInitParameters(star::service::InitParameters &prams);
@@ -47,7 +44,7 @@ class SwapChainControllerService : private ListenForRequestForSwapChainPolicy<Sw
 
     void shutdown();
 
-    void cleanup(common::EventBus &eventBus, core::CommandBus &cmdBus);
+    void cleanup(common::EventBus &eventBus);
 
     vk::SwapchainKHR getSwapChain() const
     {
@@ -55,24 +52,19 @@ class SwapChainControllerService : private ListenForRequestForSwapChainPolicy<Sw
     }
 
   private:
-    star::common::FrameTracker m_frameTracker;
+    /// @brief Frame tracker owned by the DeviceContext; mutated here on frame events.
+    star::common::FrameTracker *m_frameTracker = nullptr;
     SwapChain m_swapChain;
     Handle m_listenerHandle;
-    star::policy::command::ListenForGetFrameTracker<SwapChainControllerService> m_listenGetFrameTracker;
     star::policy::event::ListenForFrameComplete<SwapChainControllerService> m_listenFrameComplete;
     star::policy::event::ListenForStartOfNextFrame<SwapChainControllerService> m_listenPrepNextFrame;
     WindowingContext *m_winContext = nullptr;
     common::EventBus *m_eventBus = nullptr;
-    star::core::CommandBus *m_cmdBus = nullptr;
     core::device::StarDevice *m_device = nullptr;
 
     void initListeners(common::EventBus &eventBus);
 
-    void initListeners(star::core::CommandBus &cmdBus);
-
     void cleanupListeners(common::EventBus &eventBus);
-
-    void cleanupListeners(star::core::CommandBus &cmdBus);
 
     uint8_t incrementNextFrameInFlight(const common::FrameTracker &frameTracker) const noexcept;
 
