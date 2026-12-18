@@ -61,7 +61,7 @@ void BasicCamera::onMouseMovement(const double &xpos, const double &ypos)
     }
 }
 
-void BasicCamera::frameUpdate(core::device::DeviceContext &context, const uint8_t &frameInFlightIndex)
+void BasicCamera::frameUpdate(core::device::DeviceContext &context, uint8_t frameInFlightIndex)
 {
 
     if ((double)time.timeElapsedLastFrameSeconds() > 1)

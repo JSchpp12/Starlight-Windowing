@@ -105,7 +105,7 @@ class BasicCamera : public StarCamera,
     virtual ~BasicCamera();
     void init(common::EventBus &eventBus);
 
-    virtual void frameUpdate(core::device::DeviceContext &context, const uint8_t &frameInFlightIndex) override;
+    virtual void frameUpdate(core::device::DeviceContext &context, uint8_t frameInFlightIndex) override;
 
     // void onScroll(double xoffset, double yoffset) override {};
 
